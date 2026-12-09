@@ -15,7 +15,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-tk python3-venv xvfb xauth fonts-dejavu-core
-          python3 -m venv .venv
+          /usr/bin/python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt
       - name: Tests and package
         run: |
@@ -24,13 +24,19 @@ jobs:
           bash packaging/build-deb.sh
           sudo apt-get install -y ./dist/*.deb
           /usr/bin/python3 -m py_compile /usr/lib/markread/markread.py
-          sha256sum dist/*.deb > dist/SHA256SUMS
+          (cd dist && sha256sum *.deb > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: markread-linux-deb
           path: dist/
-      - name: Publish version tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish first build of each version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
+        run: |
+          version=$(dpkg-deb -f dist/*.deb Version)
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; leaving published assets unchanged."
+          else
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --prerelease --title "MarkRead $version" --generate-notes
+          fi
