@@ -247,4 +247,6 @@ def main():
         else:app.open(p)
     root.mainloop()
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    from redesign import main as modern_main
+    modern_main()
