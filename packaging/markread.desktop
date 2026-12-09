@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MarkRead
+Comment=Read Markdown offline
+Exec=markread %f
+Icon=markread
+Terminal=false
+Categories=Utility;Viewer;
+MimeType=text/markdown;text/x-markdown;
+StartupNotify=true
